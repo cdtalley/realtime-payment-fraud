@@ -1,0 +1,133 @@
+{
+  "data": {
+    "synthetic": true,
+    "seed": 42,
+    "transactions": 154644,
+    "fraud_rate": 0.01405,
+    "fraud_by_type": {
+      "ring": 1127,
+      "ato": 1045
+    },
+    "days": 60
+  },
+  "split": {
+    "train_end_day": 30.0,
+    "valid_end_day": 36.0,
+    "label_cutoff_day": 45.0,
+    "test_end_day": 60.0,
+    "rows": {
+      "train": 69917,
+      "valid": 15528,
+      "gap": 24743,
+      "test": 44456
+    },
+    "fraud_labels_visible_at_training_date": {
+      "train": 0.9226,
+      "valid": 0.6715,
+      "gap": 0.1472
+    }
+  },
+  "model": {
+    "algorithm": "LightGBM 4.7.0",
+    "best_iteration": 142,
+    "threshold": 0.07574,
+    "top_features_by_gain": [
+      "component_size",
+      "card_txn_1h",
+      "amount_to_merchant_mean",
+      "device_distinct_cards",
+      "merchant_category",
+      "secs_since_card_txn",
+      "hour_of_day",
+      "card_amount_zscore"
+    ]
+  },
+  "test_metrics": {
+    "pr_auc": 0.9141,
+    "roc_auc": 0.9956,
+    "recall_at_1%_fpr": 0.9459,
+    "recall_at_0.1%_fpr": 0.7111,
+    "base_rate": 0.01705
+  },
+  "label_delay_ablation": {
+    "pr_auc_with_maturity_gap": 0.9141,
+    "pr_auc_training_to_cutoff": 0.9016
+  },
+  "cost_model": {
+    "chargeback_fee": 25.0,
+    "friction_fixed": 8.0,
+    "friction_rate": 0.03
+  },
+  "dollars": {
+    "test_fraud_exposure_usd": 253664.76,
+    "model_cost_tuned": {
+      "n_transactions": 44456,
+      "n_declined": 979,
+      "fraud_caught": 698,
+      "fraud_total": 758,
+      "false_declines": 281,
+      "fraud_loss_prevented_usd": 234659.17,
+      "fraud_loss_missed_usd": 19005.59,
+      "friction_cost_usd": 3697.9,
+      "net_savings_usd": 230961.27,
+      "recall": 0.9208,
+      "precision": 0.713,
+      "false_positive_rate": 0.00643
+    },
+    "rules_baseline": {
+      "n_transactions": 44456,
+      "n_declined": 1640,
+      "fraud_caught": 400,
+      "fraud_total": 758,
+      "false_declines": 1240,
+      "fraud_loss_prevented_usd": 156855.86,
+      "fraud_loss_missed_usd": 96808.9,
+      "friction_cost_usd": 26931.42,
+      "net_savings_usd": 129924.44,
+      "recall": 0.5277,
+      "precision": 0.2439,
+      "false_positive_rate": 0.02838
+    },
+    "model_at_rules_fpr": {
+      "n_transactions": 44456,
+      "n_declined": 1977,
+      "fraud_caught": 737,
+      "fraud_total": 758,
+      "false_declines": 1240,
+      "fraud_loss_prevented_usd": 249148.72,
+      "fraud_loss_missed_usd": 4516.04,
+      "friction_cost_usd": 15964.82,
+      "net_savings_usd": 233183.9,
+      "recall": 0.9723,
+      "precision": 0.3728,
+      "false_positive_rate": 0.02838
+    },
+    "model_extra_net_savings_vs_rules_usd": 101036.84
+  },
+  "latency": {
+    "requests": 3000,
+    "server_ms": {
+      "p50": 0.187,
+      "p95": 0.226,
+      "p99": 0.414
+    },
+    "round_trip_ms": {
+      "p50": 4.874,
+      "p95": 15.396,
+      "p99": 19.987
+    },
+    "online_offline_feature_mismatches": 0,
+    "online_offline_decision_agreement": 1.0
+  },
+  "throughput": {
+    "offline_replay_events_per_sec": 10473
+  },
+  "environment": {
+    "python": "3.12.16",
+    "lightgbm": "4.7.0",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.2",
+    "machine": "x86_64"
+  },
+  "runtime_seconds": 47.6
+}

@@ -1,0 +1,10 @@
+{
+  "txn_id": 900001,
+  "ts": 3888000.0,
+  "account_id": 17,
+  "card_id": 25,
+  "device_id": 990001,
+  "merchant_id": 12,
+  "merchant_category": 5,
+  "amount": 1249.99
+}

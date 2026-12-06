@@ -20,9 +20,9 @@ On a 154,644-transaction synthetic stream, the cost-tuned model catches **92% of
 | **Banks and card issuers** | "We need a score on the authorization path inside our latency budget, and a decline policy we can defend in dollars." |
 | **Payment processors and PSPs** | "Merchants want lower chargeback rates without higher false-decline rates." |
 
-## Built from production fraud work
+## Production context
 
-I've shipped fraud detection in two very different settings, and this repo packages the patterns that mattered in both:
+Drake Talley has shipped fraud detection in two very different settings, and this repo packages the patterns that mattered in both:
 
 - **Federal fraud detection:** built fraud detection pipelines in a **20 TB+** environment that delivered a **30% gain in detection accuracy**.
 - **US Bank (via Infosys):** built fraud models that ran on US Bank's **live payment scoring path**, where every feature had to be computable inside the authorization window.

@@ -51,7 +51,7 @@ flowchart LR
 
     subgraph Offline["Offline: training"]
         HIST["Historical stream"] --> REPLAY["Replay through the<br/>same FeatureEngine"]
-        CB["Chargebacks<br/>(arrive 2-60 days later)"] --> LBL["Labels as known<br/>on training date"]
+        CB["Chargebacks<br/>(arrive days to weeks later)"] --> LBL["Labels as known<br/>on training date"]
         REPLAY --> TRAIN["Time-based split<br/>+ maturity gap"]
         LBL --> TRAIN
         TRAIN --> TUNE["Threshold that minimizes<br/>missed fraud + friction $"]

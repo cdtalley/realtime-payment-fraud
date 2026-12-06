@@ -138,7 +138,7 @@ The cost-tuned model saves **$101,037 more than the rules** and declines **77% f
 | Scoring inside the service (features + model + decision) | **0.19 ms** | 0.23 ms | 0.41 ms |
 | Client round trip over HTTP | 4.9 ms | 15.4 ms | 20.0 ms |
 
-Round-trip times were measured on a shared 8-core box under load from other jobs and are dominated by the HTTP stack, not scoring. Offline replay runs at about 10,500 events per second on one core. Environment: Python 3.12, LightGBM 4.7.0, scikit-learn 1.9.1, pandas 3.1.2.
+Round-trip times were measured on a shared 8-core box under load from other jobs and are dominated by the HTTP stack, not scoring. Offline replay runs at about 10,500 events per second on one core. Environment: Python 3.12, LightGBM 4.7.0, scikit-learn 1.9.1, pandas 3.1.2. A clean rerun on Python 3.13 reproduced every model and dollar figure exactly; only the timing numbers move between runs.
 
 ## Tradeoffs
 
@@ -160,8 +160,10 @@ cd realtime-payment-fraud
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-make benchmark   # ~1-2 min: generate data, train, tune, compare, time; writes docs/ and artifacts/model
-make serve       # FastAPI on http://127.0.0.1:8000 using artifacts/model
+# ~1-2 min: generate data, train, tune, compare, time; writes docs/ and artifacts/model
+make benchmark   # or: python -m rtfraud benchmark --out docs --model-dir artifacts/model
+# FastAPI on http://127.0.0.1:8000
+make serve       # or: python -m rtfraud serve --model-dir artifacts/model
 ```
 
 Score a transaction from another terminal:
@@ -172,10 +174,11 @@ curl -s -X POST "http://127.0.0.1:8000/score?return_features=true" \
 ```
 
 ```json
-{"txn_id": 900001, "score": 0.0, "threshold": 0.0757, "decision": "approve", "latency_ms": 0.3, "features": {"...": 0.0}}
+{"txn_id": 900001, "score": 0.0293, "threshold": 0.0757, "decision": "approve", "latency_ms": 0.59,
+ "features": {"amount": 1249.99, "device_new_for_account": 1.0, "component_size": 3.0, "...": "21 features in total"}}
 ```
 
-(The exact score depends on state: a fresh server has no history for that card.)
+(Trimmed. A freshly started server has no history for that card, so velocity and graph features are empty and the score depends only on the amount, merchant and time. Send the same card a few more times and watch `card_txn_1h` and the score climb.)
 
 Share online state across workers with Redis:
 

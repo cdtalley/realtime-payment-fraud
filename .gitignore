@@ -7,3 +7,23 @@ build/
 dist/
 artifacts/
 data/
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+*.key
+# Python
+*.py[cod]
+venv/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+# Local data dumps
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+# OS
+.DS_Store

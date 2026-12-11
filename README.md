@@ -7,7 +7,7 @@
 
 **Catch fraudulent payments in under a millisecond of scoring time without blocking good customers.**
 
-Every card-not-present payment gets one synchronous decision: approve or decline. Approve a stolen card and the business eats the goods, the refund and a chargeback fee. Decline a real customer and it loses the order, pays for the support call and often loses the customer. This repo is a complete, runnable scoring system for that decision: a streaming feature pipeline with an online store, graph features that expose fraud rings, a LightGBM model trained the way chargeback labels actually arrive, a FastAPI endpoint, and a decline threshold priced in dollars.
+Every card-not-present payment gets one synchronous decision: approve or decline. Approve a stolen card and the business eats the goods, the refund and a chargeback fee. Decline a real customer and it loses the order, pays for the support call and often loses the customer. This repo is a runnable scoring system for that decision: a streaming feature pipeline with an online store, graph features that expose fraud rings, a LightGBM model trained the way chargeback labels actually arrive, a FastAPI endpoint, and a decline threshold priced in dollars.
 
 On a 154,644-transaction synthetic stream, the cost-tuned model catches **92% of fraud while declining 0.64% of good customers**, and saves **$101,037 more than a hand-written rules baseline** over the 15-day test window, with **0.19 ms p50 / 0.41 ms p99** scoring time inside the service.
 

@@ -42,10 +42,13 @@ p{margin:10px 0}.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
 .stat .v{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
 .stat .k{color:var(--muted);font-size:13px;margin-top:6px}
-.stat .s{font:11px ui-monospace,Menlo,monospace;color:var(--warn);margin-top:8px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin:16px 0}
 .card h3{margin-top:0}
-.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:10px}
+.tbl{margin:16px 0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.tbl-hint{display:none;font:11px ui-monospace,Menlo,monospace;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--border);letter-spacing:.02em}
+.tbl-fade{position:relative}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl-fade::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg));opacity:0}
 table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
 th{background:var(--card);color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -55,7 +58,7 @@ code{font-size:.92em;background:#0d1424;padding:1px 5px;border-radius:4px}pre co
 figure{margin:18px 0}figcaption{color:var(--muted);font-size:13px;margin-top:8px}
 svg{display:block;max-width:100%;height:auto}
 .fig{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;overflow:hidden}
-.fig img{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+.fig img{display:block;width:100%;height:auto;border-radius:6px;background:transparent;filter:invert(1) hue-rotate(180deg) brightness(1.04) contrast(1.04)}
 .bars{margin:14px 0 4px}.br{display:grid;grid-template-columns:minmax(120px,240px) 1fr 76px;gap:12px;align-items:center;margin:9px 0}
 .bl{font:13.5px ui-monospace,Menlo,monospace;color:#c9d2e4}.bt{background:#0f1730;border-radius:5px;height:20px;overflow:hidden}.bf{height:100%;border-radius:5px}.bv{font:14px ui-monospace,Menlo,monospace;text-align:right}
 th,td{min-width:64px}
@@ -63,7 +66,13 @@ th,td{min-width:64px}
 .two{display:grid;gap:18px;grid-template-columns:1fr 1fr}
 ul.tight{padding-left:20px;margin:8px 0}ul.tight li{margin:5px 0}
 footer{border-top:1px solid var(--border);padding:28px 0 44px;color:var(--muted);font-size:14px}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:12px}.stat .v{font-size:22px}.br{grid-template-columns:1fr 70px;gap:4px 10px}.bl{grid-column:1/-1}.desk{display:none}.mob{display:block}.two{grid-template-columns:1fr}header.hero{padding:36px 0 24px}nav .brand{display:none}h2{font-size:21px}}
+@media(max-width:700px){
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:12px}.stat .v{font-size:22px}
+.br{grid-template-columns:1fr 70px;gap:4px 10px}.bl{grid-column:1/-1}
+.desk{display:none}.mob{display:block}.two{grid-template-columns:1fr}
+header.hero{padding:36px 0 24px}nav .brand{display:none}h2{font-size:21px}
+.tbl-hint{display:block}.tbl-fade::after{opacity:1}
+}
 """
 
 
@@ -71,13 +80,12 @@ def pill(text="Synthetic data"):
     return f'<span class="pill">{esc(text)}</span>'
 
 
-def stat(value, label, synthetic=True):
-    s = '<div class="s">Synthetic data</div>' if synthetic else ""
-    return f'<div class="stat"><div class="v">{esc(str(value))}</div><div class="k">{label}</div>{s}</div>'
+def stat(value, label):
+    return f'<div class="stat"><div class="v">{esc(str(value))}</div><div class="k">{label}</div></div>'
 
 
-def stats(items, synthetic=True):
-    return '<div class="grid">' + "".join(stat(v, k, synthetic) for v, k in items) + "</div>"
+def stats(items):
+    return '<div class="grid">' + "".join(stat(v, k) for v, k in items) + "</div>"
 
 
 def table(headers, rows, numeric=()):
@@ -87,18 +95,19 @@ def table(headers, rows, numeric=()):
         body += "<tr>" + "".join(
             f'<td class="{"n" if i in numeric else ""}">{c}</td>' for i, c in enumerate(r)
         ) + "</tr>"
-    return f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+    return (
+        '<div class="tbl"><div class="tbl-hint">swipe to see more</div>'
+        f'<div class="tbl-fade"><div class="tbl-scroll"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></div></div>'
+    )
 
 
 def code(text):
     return f"<pre><code>{esc(text)}</code></pre>"
 
 
-def fig_img(src, alt, caption):
-    return (
-        f'<figure><div class="fig"><img src="{esc(src)}" alt="{esc(alt)}"></div>'
-        f"<figcaption>{caption} {pill()}</figcaption></figure>"
-    )
+def fig_img(src, alt, caption=""):
+    cap = f"<figcaption>{caption}</figcaption>" if caption else ""
+    return f'<figure><div class="fig"><img src="{esc(src)}" alt="{esc(alt)}"></div>{cap}</figure>'
 
 
 def hbar(items, vmax=None, title="", unit="", fmt="{:g}", label_w=None, width=None):
@@ -119,7 +128,7 @@ def hbar(items, vmax=None, title="", unit="", fmt="{:g}", label_w=None, width=No
 
 def chart_card(title, svg, caption=""):
     cap = f'<p class="sub" style="margin:10px 0 0">{caption}</p>' if caption else ""
-    return f'<div class="card"><h3>{title}{pill()}</h3>{svg}{cap}</div>'
+    return f'<div class="card"><h3>{title}</h3>{svg}{cap}</div>'
 
 
 def flow(nodes, edges, cols=3, node_w=210, node_h=70, gx=56, gy=46, mobile_order=None):
@@ -204,6 +213,8 @@ def page(*, repo, title, tagline, lede, sections, desc, kicker=None, extra_links
 <meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="#05070c">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
 <style>{CSS}</style></head>
 <body>
 <nav><div class="wrap"><a class="brand" href="{PORTFOLIO}">{AUTHOR}</a>
@@ -219,7 +230,6 @@ def page(*, repo, title, tagline, lede, sections, desc, kicker=None, extra_links
 </div></main>
 <footer><div class="wrap">Built by {AUTHOR}. Every result on this page comes from running the code in
 <a href="{gh}">{repo}</a> on <strong>synthetic data</strong>; no client data is involved.
-This page is generated at deploy time by <code>scripts/build_site.py</code> from the committed output in <code>docs/</code>.
 &middot; <a href="{PORTFOLIO}">draketalley.ai</a></div></footer>
 </body></html>"""
 
@@ -230,9 +240,19 @@ def section(id_, heading, body, sub="", synthetic=False):
     return f'<section id="{id_}"><h2>{heading}{p}</h2>{s}{body}</section>'
 
 
-def write_site(out: Path, html_text: str, copy=()):
+def write_site(out: Path, html_text: str, copy=(), root: Path | None = None):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html_text, encoding="utf-8")
     (out / "img").mkdir(exist_ok=True)
     for src in copy:
         shutil.copy(src, out / "img" / Path(src).name)
+    # Favicon: prefer docs/ next to the calling build script's repo root.
+    base = root
+    if base is None and copy:
+        # docs/*.png -> docs/
+        base = Path(copy[0]).resolve().parent
+    if base is not None:
+        for name in ("favicon.ico", "favicon.svg"):
+            src = base / name
+            if src.exists():
+                shutil.copy(src, out / name)

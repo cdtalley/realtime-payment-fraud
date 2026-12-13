@@ -2,6 +2,8 @@
 
 **[Live demo: https://realtime-payment-fraud.vercel.app](https://realtime-payment-fraud.vercel.app)** (results from this repo's committed synthetic-data run)
 
+[![Live demo page: top of the page, desktop](docs/demo-screenshot.png)](https://realtime-payment-fraud.vercel.app)
+
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -12,6 +14,10 @@ Every card-not-present payment gets one synchronous decision: approve or decline
 On a 154,644-transaction synthetic stream, the cost-tuned model catches **92% of fraud while declining 0.64% of good customers**, and saves **$101,037 more than a hand-written rules baseline** over the 15-day test window, with **0.19 ms p50 / 0.41 ms p99** scoring time inside the service.
 
 ![Precision-recall: model vs rules baseline](docs/pr_curve.png)
+
+## In plain language
+
+Every card payment needs an instant approve-or-decline decision. Decline too little and the company pays for fraud, decline too much and it loses good customers. This project scores each payment in under a millisecond and sets the decline cutoff by dollar cost instead of a generic accuracy score. On 154,644 synthetic transactions it caught 92% of fraud while declining 0.64% of good customers, and saved $101,037 more than a hand-written rules baseline over a 15-day test window. All of the data is synthetic.
 
 ## Who it's for
 

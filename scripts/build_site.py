@@ -83,6 +83,7 @@ lat_tbl = table(
 )
 
 body = ""
+body += section("plain", "In plain language", "<p>Every card payment needs an instant approve-or-decline decision. Decline too little and the company pays for fraud, decline too much and it loses good customers. This project scores each payment in under a millisecond and sets the decline cutoff by dollar cost instead of a generic accuracy score. On 154,644 synthetic transactions it caught 92% of fraud while declining 0.64% of good customers, and saved $101,037 more than a hand-written rules baseline over a 15-day test window. All of the data is synthetic.</p>")
 body += section(
     "what",
     "What it does",
